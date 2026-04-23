@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "keyId": "match-score-client",
+      "secret": "replace-with-a-strong-secret-1"
+    },
+    {
+      "keyId": "admin-dashboard",
+      "secret": "replace-with-a-strong-secret-3"
+    }
+  ]
+}

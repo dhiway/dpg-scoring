@@ -1,0 +1,10 @@
+{
+  "providers": {
+    "gemini": {
+      "apiKey": "replace-with-your-gemini-api-key"
+    },
+    "openai": {
+      "apiKey": "replace-with-your-openai-api-key"
+    }
+  }
+}

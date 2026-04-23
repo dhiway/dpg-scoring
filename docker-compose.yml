@@ -1,0 +1,49 @@
+services:
+  dpg-scoring-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dpg-scoring-app
+    depends_on:
+      dpg-scoring-redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      REDIS_URL: redis://dpg-scoring-redis:6379
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:3000/ready').then((response) => { if (!response.ok) process.exit(1); }).catch(() => process.exit(1))
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    ports:
+      - "${PORT:-3000}:3000"
+    volumes:
+      - ./config/auth.keys.json:/app/config/auth.keys.json:ro
+      - ./config/ai.providers.json:/app/config/ai.providers.json:ro
+
+  dpg-scoring-redis:
+    image: redis:7-alpine
+    container_name: dpg-scoring-redis
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:
