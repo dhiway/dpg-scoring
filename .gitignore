@@ -3,4 +3,6 @@ dist/
 .env
 config/auth.keys.local.json
 config/ai.providers.local.json
+config/auth.keys.local.json
+config/ai.providers.local.json
 agentsTasks.md

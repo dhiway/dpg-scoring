@@ -41,8 +41,20 @@ export function createMatchScoreService(
     ttlSeconds: config.MATCH_SCORE_CACHE_TTL_SECONDS,
   });
 
+  if (!provider) {
+    console.warn(
+      `[WARN] Match-score service initialized without a valid AI provider (${config.MATCH_SCORE_PROVIDER}). The /match-score endpoint will return an error.`,
+    );
+  }
+
   return {
     async calculate(input: MatchScoreRequest): Promise<MatchScoreResponse> {
+      if (!provider) {
+        throw new Error(
+          `AI provider not configured. Please configure ${config.MATCH_SCORE_PROVIDER} API key in ${config.AI_PROVIDER_SECRETS_FILE}`,
+        );
+      }
+
       const normalizedPayload = normalizeMatchScoreInput(input);
       const prompt = buildMatchScorePrompt(
         input.version,

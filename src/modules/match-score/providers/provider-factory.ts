@@ -7,17 +7,15 @@ type AppConfig = typeof appConfig;
 
 export function createMatchScoreProvider(
   config: AppConfig,
-): MatchScoreAiProvider {
+): MatchScoreAiProvider | null {
   if (config.MATCH_SCORE_PROVIDER === "gemini") {
     const apiKey = config.AI_PROVIDER_SECRETS.providers.gemini.apiKey;
 
     if (!apiKey) {
-      console.error(
-        "[ERROR] Gemini API key is missing in the AI provider secrets file. Match-score endpoint will not work.",
+      console.warn(
+        "[WARN] Gemini API key is missing. Match-score endpoint will not work without valid API key.",
       );
-      throw new Error(
-        "Gemini API key is missing in the AI provider secrets file",
-      );
+      return null;
     }
 
     return new GeminiMatchScoreProvider({
@@ -30,12 +28,10 @@ export function createMatchScoreProvider(
   const apiKey = config.AI_PROVIDER_SECRETS.providers.openai.apiKey;
 
   if (!apiKey) {
-    console.error(
-      "[ERROR] OpenAI API key is missing in the AI provider secrets file. Match-score endpoint will not work.",
+    console.warn(
+      "[WARN] OpenAI API key is missing. Match-score endpoint will not work without valid API key.",
     );
-    throw new Error(
-      "OpenAI API key is missing in the AI provider secrets file",
-    );
+    return null;
   }
 
   return new OpenAiMatchScoreProvider({
