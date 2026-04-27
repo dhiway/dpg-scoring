@@ -20,11 +20,11 @@ export function loadAuthKeysFromFile(filePath: string) {
     ? filePath
     : path.join(process.cwd(), filePath);
 
-  if (!fs.existsSync(resolvedFilePath)) {
-    throw new Error(
-      `Auth secrets file not found at ${resolvedFilePath}. Create it from config/auth.keys.example.json.`,
-    );
-  }
+  // if (!fs.existsSync(resolvedFilePath)) {
+  //   throw new Error(
+  //     `Auth secrets file not found at ${resolvedFilePath}. Create it from config/auth.keys.example.json.`,
+  //   );
+  // }
 
   const fileContents = fs.readFileSync(resolvedFilePath, "utf8");
   const parsedJson = JSON.parse(fileContents) as unknown;

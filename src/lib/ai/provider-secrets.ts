@@ -24,11 +24,11 @@ export function loadAiProviderSecretsFromFile(filePath: string) {
     ? filePath
     : path.join(process.cwd(), filePath);
 
-  if (!fs.existsSync(resolvedFilePath)) {
-    throw new Error(
-      `AI provider secrets file not found at ${resolvedFilePath}. Create it from config/ai.providers.example.json.`,
-    );
-  }
+  // if (!fs.existsSync(resolvedFilePath)) {
+  //   throw new Error(
+  //     `AI provider secrets file not found at ${resolvedFilePath}. Create it from config/ai.providers.example.json.`,
+  //   );
+  // }
 
   const fileContents = fs.readFileSync(resolvedFilePath, "utf8");
   const parsedJson = JSON.parse(fileContents) as unknown;
