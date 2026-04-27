@@ -19,19 +19,33 @@ const AiProviderSecretsSchema = z.object({
   }),
 });
 
+export const defaultAiProviderSecrets = AiProviderSecretsSchema.parse({
+  providers: {
+    gemini: {},
+    openai: {},
+  },
+});
+
 export function loadAiProviderSecretsFromFile(filePath: string) {
   const resolvedFilePath = path.isAbsolute(filePath)
     ? filePath
     : path.join(process.cwd(), filePath);
 
-  // if (!fs.existsSync(resolvedFilePath)) {
-  //   throw new Error(
-  //     `AI provider secrets file not found at ${resolvedFilePath}. Create it from config/ai.providers.example.json.`,
-  //   );
-  // }
+  if (!fs.existsSync(resolvedFilePath)) {
+    console.warn(
+      `[WARN] AI provider secrets file not found at ${resolvedFilePath}. Using default (no API keys). Create it from config/ai.providers.example.json.`,
+    );
+    return defaultAiProviderSecrets;
+  }
 
-  const fileContents = fs.readFileSync(resolvedFilePath, "utf8");
-  const parsedJson = JSON.parse(fileContents) as unknown;
-
-  return AiProviderSecretsSchema.parse(parsedJson);
+  try {
+    const fileContents = fs.readFileSync(resolvedFilePath, "utf8");
+    const parsedJson = JSON.parse(fileContents) as unknown;
+    return AiProviderSecretsSchema.parse(parsedJson);
+  } catch (error) {
+    console.error(
+      `[ERROR] Failed to load AI provider secrets from ${resolvedFilePath}: ${error instanceof Error ? error.message : error}`,
+    );
+    return defaultAiProviderSecrets;
+  }
 }

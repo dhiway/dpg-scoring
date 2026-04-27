@@ -40,6 +40,7 @@ const EnvSchema = z.object({
   AUTH_SECRETS_FILE: z.string().default(DEFAULT_AUTH_SECRETS_FILE),
   AUTH_MAX_SKEW_SECONDS: z.coerce.number().int().positive().default(30),
   AUTH_NONCE_TTL_SECONDS: z.coerce.number().int().positive().default(60),
+  AUTH_OPTIONAL: z.preprocess(parseBooleanish, z.boolean()).default(false),
   AI_PROVIDER_SECRETS_FILE: z
     .string()
     .default(DEFAULT_AI_PROVIDER_SECRETS_FILE),

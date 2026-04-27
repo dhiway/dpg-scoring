@@ -20,17 +20,26 @@ export function loadAuthKeysFromFile(filePath: string) {
     ? filePath
     : path.join(process.cwd(), filePath);
 
-  // if (!fs.existsSync(resolvedFilePath)) {
-  //   throw new Error(
-  //     `Auth secrets file not found at ${resolvedFilePath}. Create it from config/auth.keys.example.json.`,
-  //   );
-  // }
+  if (!fs.existsSync(resolvedFilePath)) {
+    console.warn(
+      `[WARN] Auth secrets file not found at ${resolvedFilePath}. Using empty auth keys. Create it from config/auth.keys.example.json.`,
+    );
+    return new Map<string, string>();
+  }
 
-  const fileContents = fs.readFileSync(resolvedFilePath, "utf8");
-  const parsedJson = JSON.parse(fileContents) as unknown;
-  const authSecrets = AuthSecretsFileSchema.parse(parsedJson);
-
-  return new Map(authSecrets.keys.map((entry) => [entry.keyId, entry.secret]));
+  try {
+    const fileContents = fs.readFileSync(resolvedFilePath, "utf8");
+    const parsedJson = JSON.parse(fileContents) as unknown;
+    const authSecrets = AuthSecretsFileSchema.parse(parsedJson);
+    return new Map(
+      authSecrets.keys.map((entry) => [entry.keyId, entry.secret]),
+    );
+  } catch (error) {
+    console.error(
+      `[ERROR] Failed to load auth secrets from ${resolvedFilePath}: ${error instanceof Error ? error.message : error}`,
+    );
+    return new Map<string, string>();
+  }
 }
 
 export function getSecret(authKeys: Map<string, string>, keyId: string) {

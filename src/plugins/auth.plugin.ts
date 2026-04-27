@@ -23,9 +23,33 @@ async function registerAuthPlugin(app: import("fastify").FastifyInstance) {
     ? new RedisNonceStore(app.redis)
     : new InMemoryNonceStore();
 
+  const isAuthOptional = app.appConfig.AUTH_OPTIONAL;
+
+  if (isAuthOptional && app.appConfig.AUTH_KEYS.size === 0) {
+    app.decorate(
+      "authenticateRequest",
+      async (_request: FastifyRequest, _reply: FastifyReply) => {
+        // No-op: allow all requests through when auth is optional and no keys configured
+      },
+    );
+    return;
+  }
+
   app.decorate(
     "authenticateRequest",
     async (request: FastifyRequest, reply: FastifyReply) => {
+      if (isAuthOptional) {
+        const hasAuthHeaders =
+          request.headers["x-dpg-key"] &&
+          request.headers["x-dpg-timestamp"] &&
+          request.headers["x-dpg-nonce"] &&
+          request.headers["x-dpg-signature"];
+
+        if (!hasAuthHeaders) {
+          return;
+        }
+      }
+
       const keyId = request.headers["x-dpg-key"];
       const timestamp = request.headers["x-dpg-timestamp"];
       const nonce = request.headers["x-dpg-nonce"];
